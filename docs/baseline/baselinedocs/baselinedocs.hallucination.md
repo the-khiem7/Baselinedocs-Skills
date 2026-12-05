@@ -3,7 +3,7 @@ baseline_schema: "2.0"
 pack: "baselinedocs"
 document: "hallucination"
 status: "active"
-updated: "2026-11-09"
+updated: "2026-12-06"
 code_ref: "uncommitted"
 ---
 
@@ -87,6 +87,7 @@ Every identifier in this initiative carries its pack's prefix: `BLD-` here, `ACA
 | BLD-D66 | who closes a decision, and the source tag on its Why and rejected alternatives | current | BLD-D42, BLD-D54, BLD-D63 |
 | BLD-D67 | `bldh.sh check --quiet-known` hiding the two WARN rules a settled pack keeps | current | BLD-D66 |
 | BLD-D68 | a closed decision changed by direct in-place edit when the user orders it, instead of an overriding entry | current | BLD-D66 |
+| BLD-D69 | `Rejected` and `What breaks` recorded only from evidence in the thread, never to fill a field | current | BLD-D36, BLD-D66 |
 | BLD-Q1 | hiding internal helpers at package level rather than by naming convention | open, deferred on a missing platform feature | BLD-D1 |
 | BLD-Q2 | installing checkpoint hooks across more than one repository | closed, hook mechanism removed | BLD-D6, BLD-D37 |
 | BLD-Q5 | who, if anyone, owns misfiled-content detection now that `onboard` no longer checks it | open, structural half covered by BLD-D46 | BLD-D34, BLD-D46 |
@@ -1135,6 +1136,20 @@ A new thread is the default once the pack is current, which after a save it is. 
 
 **Rejected: always add an overriding entry.** It is the behavior the user reported, and it doubles the entries for one choice. `[user]`
 
+## BLD-D69: `Rejected` and `What breaks` are recorded from the thread's evidence, never to fill a field
+
+**Decided** (user, 2026-12-06). A closed decision always records what was decided and why. A `Rejected` line is written only for an alternative actually on the table in the thread: offered by the agent and declined, or named by the user; with none, no `Rejected` line, not even `none`. When the user gave no reason for passing over an option, its reason is `the user chose <X>`. `What breaks if ignored` is dropped when it only restates the Decision or the Why in the negative, as the Why already was under BLD-D36. Stated in `pack-contract.md`, `Required documents` and `Register`. Applies to entries written from now on. `[user]`
+
+**Why.** A mandatory field makes the agent write it for an obvious decision, so the journal grows without value and the agent invents an alternative or a reason to satisfy the rule. Measured 2026-12-06: `Rejected` lines are 18.0% of this pack's journal and 17.3% of `academy`'s, `What breaks` 10.1% and 11.7%; 17 of this pack's 68 decisions carry no `Rejected` and lose nothing. Filler found: BLD-D14 and BLD-D7 reject by pointing back at the Why, BLD-D67 rejects the status quo with the Decision restated. `[user]`
+
+**What breaks if ignored.** An invented `Rejected` line is a fence: the next agent will not propose that option again, so a valid choice nobody ruled out is blocked for good. The `[agent]` tag of BLD-D66 marks provenance but does not lift the fence.
+
+**Rejected: keep the field mandatory and allow `Rejected: none`.** Still a line per entry, and still pushes the agent to look for something to fill it. `[user]`
+
+**Rejected: keep `What breaks` mandatory.** Restates the Why on obvious decisions. `[user]`
+
+**Rejected: a `bldh.sh` WARN for an invented rejection.** The script cannot tell a real alternative from an invented one. `[user]`
+
 ## Open questions
 
 ### BLD-Q1: can internal helpers be hidden at package level?
@@ -1174,3 +1189,4 @@ The family is at `v3.4.0`. A schema the old BaselineDocs Harness rejects is a br
 ### BLD-Q6: how does a skill carry a version in its frontmatter, bumped automatically, so an outdated install on a machine can be recognized?
 
 Closed by BLD-D45, which narrowed it to a version controlled at release and stamped by a tag-triggered workflow. The findings and every option this question weighed sit inside BLD-D45, including the per-skill bump, the installed-copy checker, and the key `metadata.version`, which was rejected rather than dropped.
+

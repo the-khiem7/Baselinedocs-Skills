@@ -33,7 +33,9 @@ Schema `3.0` adds the `cowork` document. A `2.0` document stays valid and readab
 - `roadmap` (`<prefix>.roadmap.md`): phases, dependencies, status, final evidence, risks, next action
 - `hallucination` (`<prefix>.hallucination.md`): the why - open questions, closed decisions, a defect's cause, rejected alternatives
 
-A closed decision records four things: what was decided, why, what breaks if it is ignored, and which alternatives were rejected with their reasons. A decision recorded without its reasoning is one the next reader optimizes away, because nothing tells them what it was protecting. A rejected alternative that is not written down gets proposed again.
+A closed decision records what was decided and why, and, when the thread holds them, what breaks if it is ignored and which alternatives were rejected with their reasons. A decision recorded without its reasoning is one the next reader optimizes away, because nothing tells them what it was protecting. A rejected alternative that is not written down gets proposed again.
+
+Record as rejected only an alternative that was actually on the table in the thread: one the agent offered and the user declined, or one the user named. When there was none, write no `Rejected` line, not even `none`. Never construct an alternative to fill the field: a `Rejected` line is a fence the next agent will not cross, so an invented one blocks a valid option that nobody ever ruled out. When the user picked one option without saying why the others lost, the reason is that the user chose the other one (for example `the user chose A`); never supply a reason the user did not give.
 
 The user closes a decision, never the agent. Its Decision line names who decided and the date. Its Why and each rejected alternative end with a source tag: `[user]` when the user stated or confirmed it, `[agent]` when the agent wrote it and the user has not confirmed it; an untagged one in an entry written before this rule reads as `[agent]`. A choice between alternatives the user has not ruled on is an open question carrying the agent's `Recommendation`, never a decision. An agent-made decision forces the user to reject it before stating their own, and the pack then holds two decisions for one choice.
 
@@ -43,12 +45,12 @@ A roadmap organizes work into sequential units named `Phase <N>` (e.g. `Phase 1`
 
 ## Register
 
-A `hallucination` entry is read by an agent every time the pack loads, not by a person reading once. State its four required parts above in a fixed compact form, never as narrative prose.
+A `hallucination` entry is read by an agent every time the pack loads, not by a person reading once. State the parts above in a fixed compact form, never as narrative prose.
 
 - Decision: one imperative or declarative sentence.
 - Why: a trailing clause after a dash, expanded to a full sentence only when it carries a measurement or mechanism a clause cannot hold. Drop it entirely once the harm is self-evident from the decision.
-- What breaks if ignored: the concrete failure, not a description of how it would feel.
-- Rejected alternative: what it was plus the one reason it lost, not the deliberation that led to trying it.
+- What breaks if ignored: the concrete failure, not a description of how it would feel. Drop it when it only restates the Decision or the Why in the negative.
+- Rejected alternative: what it was plus the one reason it lost, not the deliberation that led to trying it. Only an alternative the thread actually held, as stated above.
 
 Cut on sight: a rhetorical question used as a section lead-in, narration of how this entry's own wording was arrived at, a lead-in phrase carrying no content beyond `Why:` or `Rejected:` themselves, a dated anecdote beyond what the lesson-entry form under `Evidence density` already keeps.
 

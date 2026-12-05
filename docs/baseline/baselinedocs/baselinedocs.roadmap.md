@@ -3,7 +3,7 @@ baseline_schema: "2.0"
 pack: "baselinedocs"
 document: "roadmap"
 status: "active"
-updated: "2026-11-06"
+updated: "2026-12-06"
 code_ref: "uncommitted"
 ---
 
@@ -39,7 +39,7 @@ Verified against the repository, not against `DESIGN.md`.
 | Execution policy gate | BLD-D23 | implemented | `execution-contract.md`, `Selection gate`. Pinned by `tests/test_run_policy.py` |
 | Multi-pack routing | BLD-D24 | implemented | contract, `Multi-pack initiatives`; and `docs/baseline/baseline-gateway.index.md` now exercises it |
 | Report structure | BLD-D31, BLD-D32, BLD-D33, BLD-D34, BLD-D35 | implemented | `contract/report-style.md` carries the layout rules plus the four-column exception; packaged copies `cmp` clean; `baselinedocs-onboard/SKILL.md` `Output` is five flat sections, `Read record` removed |
-| Decision entry register | BLD-D36 | implemented | `contract/pack-contract.md`, `Register`, a standalone section after `Required documents`, states the compact form for a decision's four required parts and the loss-verification step; packaged copies `cmp` clean |
+| Decision entry register | BLD-D36, BLD-D69 | implemented, evidence-only `Rejected` and optional `What breaks` added by BLD-D69 | `contract/pack-contract.md`, `Register`, a standalone section after `Required documents`, states the compact form for a decision's parts and the loss-verification step; packaged copies `cmp` clean |
 | Installation profiles | BLD-Q1 | deferred | no platform mechanism exists to build against |
 | Organization-wide hook rollout | BLD-Q2, BLD-D37 | closed | Hook mechanism removed from repository in BLD-P8; rollout no longer applicable |
 | Silent loader entrypoint | BLD-D39 | implemented | `baselinedocs-load` implemented as a silent pack loader with single-word confirmation output; exempt from `report-style.md` in `tests/test_references.py` |
@@ -1061,6 +1061,18 @@ Acceptance criteria:
 - `LOAD_GATE`, `READ_GATE` and `CORE_SENTENCE` still hold; the suite is green and `bldh.sh check docs/baseline` prints no FAIL
 
 Evidence, 2026-11-06: `uvx --from "pytest>=8,<10" --with pyyaml pytest tests/ -q`: 460 passed, 2 skipped; `bldh.sh check docs/baseline`: 0 FAIL, 10 WARN, none from this phase. Not observed: a host selecting smart mode on a real pair of indexes.
+
+## BLD-P33: `Rejected` and `What breaks` written from the thread's evidence only
+
+Status: complete. BLD-D69 carries the reasoning.
+
+Acceptance criteria:
+
+- `pack-contract.md` requires only Decision and Why; a `Rejected` line only for an alternative the thread held, none otherwise; `the user chose <X>` when no reason was given; `What breaks` dropped when it restates the Decision or Why (BLD-D69)
+- existing entries unchanged
+- the suite is green and `bldh.sh check docs/baseline` prints no FAIL
+
+Evidence, 2026-12-06: `baseline-core/references/pack-contract.md` `Required documents` and `Register` edited; `uvx --from "pytest>=8,<10" --with pyyaml pytest tests/ -q`: 462 passed, 2 skipped; `bldh.sh check docs/baseline --quiet-known`: 0 FAIL, 10 WARN, none from this phase. Not observed: a writer skill run under the new rule.
 
 ## Risks
 
