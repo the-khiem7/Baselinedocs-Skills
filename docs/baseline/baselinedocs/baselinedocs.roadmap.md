@@ -58,8 +58,9 @@ Verified against the repository, not against `DESIGN.md`.
 | `bldh.sh` on role-named files | BLD-D56 | implemented, CI matrix unobserved | `baseline-core/scripts/bldh.sh` `bare_baseline` and the `filename-mismatch` WARN; three cases in `tests/test_bldh.py`, which fail against the previous tool |
 | Callout group across repositories | BLD-D57 | implemented, selection unobserved | `baselinedocs-callout/SKILL.md`, `A group across two repositories` and retiring step 3 |
 | Work ticket line | BLD-D58 | implemented, no pack carries one yet | `baseline-core/references/pack-contract.md` `Work tickets`; `ticketok` and `ticketline` in `bldh.sh`; two cases in `tests/test_bldh.py` |
-| Co-work mode and schema 3.0 | BLD-D59, BLD-D60, BLD-Q8 | in progress | BLD-P26 to BLD-P29 complete; BLD-P30 field test done, reinstall, Atlantic cleanup and a pack upgrade wait on the user |
+| Co-work mode and schema 3.0 | BLD-D59, BLD-D60, BLD-D71 | in progress | BLD-P26 to BLD-P29 complete; BLD-P30 field test done, reinstall, Atlantic cleanup and a pack upgrade wait on the user |
 | Core skills load their rules, `recall` merged | BLD-D61, SC-D23 | implemented, selection unobserved | `baseline-core` and `baseline-academic-core` set `true`; `CORE_SKILLS` in `tests/test_skill_metadata.py`, `CORE_LOADER_SENTENCES` in `tests/test_references.py`; no `baselinedocs-recall` folder |
+| Pack format migration and semver schema | BLD-D70 | implemented, no host run | `baselinedocs-migrate/SKILL.md`; `baseline-core/references/pack-revisions.md`; `SCHEMA` and `schema-newer` in `bldh.sh`; `test_current_schema_revision_agrees_everywhere`; see BLD-P34 |
 | Smart loading across indexes, entry scope | BLD-D65 | implemented, selection unobserved | `baselinedocs-load/SKILL.md` direct and smart modes with the manifest; `baselinedocs-onboard/SKILL.md` task routing, several indexes, entry scope; see BLD-P32 |
 
 ## BLD-P1: adopt `DESIGN.md` into this pack
@@ -1005,7 +1006,7 @@ Acceptance criteria:
 - two clones with two git emails write one scratch pack in parallel and push to one branch; merges without conflict and `check` FAIL and WARN counts recorded
 - one `2.0` pack upgraded to `3.0` after the user's consent
 - the family reinstalled, the Atlantic copy deleted, the Terraform slice rule written into the Atlantic pack
-- BLD-Q8 answered before the release
+- BLD-Q8 answered before the release (BLD-D71, `v4.0.0`)
 
 ### Checkpoint: field test complete, three criteria wait on the user
 
@@ -1018,7 +1019,7 @@ Acceptance criteria:
 | Revision of BLD-P27 | the conflict-marker rule and the per-author table case belong to the tool phase and are recorded here because the field test found them |
 | Not observed | a hosted remote and two machines; mawk and BWK awk; a host running `baselinedocs-cowork` on a real pack |
 | Not done, needs the user | a `2.0` pack upgraded to `3.0` (the user decides which and when); the family reinstalled on this machine (it rewrites every agent's skills, this session's own among them); the Atlantic copy deleted and the Terraform slice rule written into an Atlantic pack (that repository's pack, ticket line and commit rules apply; the copy goes only after the reinstall) |
-| Open | BLD-Q8, the release number |
+| Open | none. BLD-Q8 closed by BLD-D71: release `v4.0.0` |
 
 ## BLD-P31: core skills load their rules, `recall` merged into `baseline-core`
 
@@ -1074,6 +1075,19 @@ Acceptance criteria:
 
 Evidence, 2026-12-06: `baseline-core/references/pack-contract.md` `Required documents` and `Register` edited; `uvx --from "pytest>=8,<10" --with pyyaml pytest tests/ -q`: 462 passed, 2 skipped; `bldh.sh check docs/baseline --quiet-known`: 0 FAIL, 10 WARN, none from this phase. Not observed: a writer skill run under the new rule.
 
+## BLD-P34: `baselinedocs-migrate` and the semver schema revision
+
+Status: complete. BLD-D70 carries the reasoning.
+
+Acceptance criteria:
+
+- `baselinedocs-migrate/SKILL.md` reads the catalogue, plans by feature, applies `apply` rows and approved `ask` rows only after approval, never a `keep` row, and bumps `baseline_schema` last
+- `baseline-core/references/pack-revisions.md` lists every revision with detector, kind and migration; current `3.1.0`
+- `bldh.sh` compares `baseline_schema` by semver; one test pins the five places that state the current revision
+- `AGENTS.md` states the bump levels; `WRITER_SKILLS`, the writer count, the help guide, the README and `family-map.html` name the skill
+
+Evidence, 2026-12-06: `uvx --from "pytest>=8,<10" --with pyyaml pytest tests/ -q`: 483 passed, 2 skipped; the pin test failed when one cowork template was set to `3.0.0`, then passed restored; `bldh.sh check docs/baseline --quiet-known`: 0 FAIL, 10 WARN, none from this phase. `family-map` re-shot in both themes with headless Chrome through Playwright and finished with `finish.py`, viewed: the item grew from 700 to 740 CSS px (2400x1480) and the name column from 150 to 190 px so `academic-compose` no longer wraps; 228 KB and 227 KB. Not observed: a host running the skill on a real pack; this repository's `2.0` packs are its first candidates.
+
 ## Risks
 
 | Risk | Detail |
@@ -1112,10 +1126,10 @@ BLD-P24 changed `baseline-core/scripts/bldh.sh` and `baselinedocs-callout`: rein
 
 BLD-P25 added the work ticket line. Reinstall on any machine that should pick it up, then add a `**Ticket:**` line to a real pack phase and run `check` on it. Nothing in BLD-P25 waits on a user decision.
 
-Co-work mode, recorded 2026-10-31: BLD-P26 to BLD-P29 are complete and the BLD-P30 field test is done; what remains of BLD-P30 waits on the user: reinstall the family on this machine, upgrade a chosen `2.0` pack to `3.0`, delete the Atlantic copy of the skill after the reinstall and write its Terraform slice rule into an Atlantic pack in order under continuous approval with a commit per phase, the user's choice for this run. BLD-Q8, the release number, waits on the user before the release.
+Co-work mode, recorded 2026-10-31: BLD-P26 to BLD-P29 are complete and the BLD-P30 field test is done; what remains of BLD-P30 waits on the user: reinstall the family on this machine, upgrade a chosen `2.0` pack to `3.0`, delete the Atlantic copy of the skill after the reinstall and write its Terraform slice rule into an Atlantic pack in order under continuous approval with a commit per phase, the user's choice for this run. The release is `v4.0.0` (BLD-D71), cut with `scripts/release.py v4.0.0`.
 
-Core loaders, recorded 2026-11-02: BLD-P31 is complete. After the reinstall, start a free-form pack session and confirm the agent selects `baseline-core` on its own, reads the files in full and gives the `bldh.sh` path; on a machine upgraded in place, remove the leftover `baselinedocs-recall` folder by hand. It ships in the same release as co-work, so BLD-Q8 covers it.
+Core loaders, recorded 2026-11-02: BLD-P31 is complete. After the reinstall, start a free-form pack session and confirm the agent selects `baseline-core` on its own, reads the files in full and gives the `bldh.sh` path; on a machine upgraded in place, remove the leftover `baselinedocs-recall` folder by hand. It ships in the same release as co-work, so BLD-D71 names it.
 
-Smart loading, recorded 2026-11-06: BLD-P32 changed `baselinedocs-load` and `baselinedocs-onboard`. After the reinstall, give `load` only two initiative index files and a task, and confirm the manifest lists every pack of both indexes with its quoted evidence; then name an oversized `hallucination` to confirm entry scope reads whole entries. It ships in the release BLD-Q8 covers. Nothing in BLD-P32 waits on a user decision.
+Smart loading, recorded 2026-11-06: BLD-P32 changed `baselinedocs-load` and `baselinedocs-onboard`. After the reinstall, give `load` only two initiative index files and a task, and confirm the manifest lists every pack of both indexes with its quoted evidence; then name an oversized `hallucination` to confirm entry scope reads whole entries. It ships in the release BLD-D71 names. Nothing in BLD-P32 waits on a user decision.
 
 BLD-P20 added `baselinedocs-self-upgrade`. The first real use is its test: run it on a machine with a stale install, confirm `npx skills update -g -y` refreshes the linked folders, and confirm the clone fallback replaces a real copy such as `~/.gemini/config/skills` without touching a junction. Nothing in BLD-P20 waits on a user decision.

@@ -3,7 +3,7 @@ baseline_schema: "2.0"
 pack: "baselinedocs"
 document: "introduction"
 status: "active"
-updated: "2026-11-02"
+updated: "2026-12-06"
 code_ref: "uncommitted"
 ---
 
@@ -30,10 +30,10 @@ Verified against the working tree at `0cb913f`, not read off `DESIGN.md`.
 | Fact | State |
 |---|---|
 | skills on disk | every `baselinedocs-*` folder. No count is kept here: `tests/helpers.py` enumerates them and each test classifies every one |
-| user entrypoints | `init`, `adopt`, `save`, `run`, `onboard`, `load`, `brief`, `callout`, `cowork`, `help`, `adr`, `self-upgrade`, `academic-compose`. All set `allow_implicit_invocation: false`. Pinned by `ENTRYPOINTS` in `tests/test_skill_metadata.py` |
+| user entrypoints | `init`, `adopt`, `save`, `run`, `onboard`, `load`, `brief`, `callout`, `cowork`, `help`, `adr`, `self-upgrade`, `academic-compose`, `migrate`. All set `allow_implicit_invocation: false`. Pinned by `ENTRYPOINTS` in `tests/test_skill_metadata.py` |
 | one-time administration | none |
 | lifecycle skills, agent-selected | every other skill, all `true`. `recall` merged into `baseline-core`, BLD-D61 |
-| pack schema | `3.0` in the contract: three core documents, three conditional, `cowork` the new one. This repository's packs are still `2.0`; their upgrade waits on the user, BLD-D60 |
+| pack schema | `3.1.0` in the contract, a `MAJOR.MINOR.PATCH` format revision bumped by every format change, listed in `baseline-core/references/pack-revisions.md`: three core documents, three conditional. This repository's packs are still `2.0`; `baselinedocs-migrate` upgrades them when the user decides, BLD-D60, BLD-D70 |
 | `baseline-core` | the only copy of `pack-contract.md`, `report-style.md`, `cowork-contract.md` and `bldh.sh`, read by every skill from `<skill-dir>/../baseline-core` and failing closed without it. BLD-D54. Also a rule loader an agent or a user selects (`true`, `Baseline Docs: Core`) before free-form pack work or after a compaction. BLD-D61 |
 | `baseline-academic-core` | the only copy of `academic-contract.md`, read from `<skill-dir>/../baseline-academic-core` by the `baselinedocs-academic-*` skills only, failing closed without it. BLD-D55. Also a selectable loader of the lesson rules and the two `baseline-core` files. BLD-D61 |
 | contract gate | `CONTRACT_SKILLS` (`tests/test_references.py`). Absent from `audit-claims`, `audit-drift`, `brief` |
@@ -74,7 +74,7 @@ The family's design is shipped, not planned. This pack exists so the reasoning b
 - A skill may rely only on files inside its own folder. `npx skills add --skill <name>` installs one folder and nothing else travels with it, so a canonical asset reaches a skill from `baseline-core`, the one sibling every skill may read (BLD-D54), or, for the `baselinedocs-academic-*` skills only, `baseline-academic-core` (BLD-D55), or it does not reach it at all.
 - `README.md`, `AGENTS.md`, `contract/`, `tests/`, and this pack do not ship. No installed agent can open any of them, so nothing may be cut from a `SKILL.md` on the grounds that it is written down here.
 - ASCII hyphen only. `test_no_typographic_dashes` covers every `.md`, `.yaml`, `.yml`, `.txt`, `.py`, and `.ini` file Git lists for this repository, this pack included.
-- The frontmatter schema is fixed at `2.0`. Extending it is a schema change, not a convention change.
+- Every change to the pack format bumps `baseline_schema` at the level `AGENTS.md` `Pack format revisions` defines. BLD-D70.
 - An install is a snapshot. An installed skill reads the `baseline-core` installed beside it, so this repository and any machine drift apart from the next edit onward.
 
 ### Platform basis

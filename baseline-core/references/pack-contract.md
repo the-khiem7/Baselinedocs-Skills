@@ -14,7 +14,7 @@ Every baseline document starts with:
 
 ```yaml
 ---
-baseline_schema: "3.0"
+baseline_schema: "3.1.0"
 pack: "<kebab-case-pack>"
 document: "<introduction|roadmap|hallucination|sourcecode|useguide|index|cowork>"
 status: "<draft|active|blocked|complete>"
@@ -25,7 +25,7 @@ code_ref: "<commit|uncommitted|unknown>"
 
 `updated` is the last document edit date. `code_ref` is the code state actually inspected, not the document's own commit. Use `uncommitted` for an inspected working tree and `unknown` when provenance cannot be established. A newer commit is a drift signal, not automatic proof of drift.
 
-Schema `3.0` adds the `cowork` document. A `2.0` document stays valid and readable, and `bldh.sh` warns that its format is older than the installed family. A skill that sees that warning tells the user the pack may need a format upgrade, and never upgrades it unasked: the upgrade changes `baseline_schema` and nothing else, and only the user decides when.
+`baseline_schema` is the format revision the pack follows, `MAJOR.MINOR.PATCH`; a two-part value such as `3.0` reads as `3.0.0`. `references/pack-revisions.md` beside this file lists every revision and the current one. A pack older than the current major or minor stays valid and readable, and `bldh.sh` warns `schema-outdated`. A skill that sees that warning tells the user the pack format is older than the installed family and that `baselinedocs-migrate` upgrades it, and never upgrades it unasked: only the user decides when. A new pack takes the current revision; a writer editing an existing pack keeps the value it finds.
 
 ## Required documents
 

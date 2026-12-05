@@ -21,6 +21,7 @@ The user names these. Each one is explicit-only, so none fires on its own.
 | `baselinedocs-academic-compose` | wanting lessons built from the packs of one project or many, to learn from or hand to another person | anonymized local HTML lesson pages written where the skill was called; no pack is touched |
 | `baselinedocs-help` | asking what the skills do or which to use | this guide |
 | `baselinedocs-self-upgrade` | the installed baselinedocs skills may be behind the latest release, in any agent on this machine | every installed copy compared with the latest tag, then upgraded after you confirm; no pack is touched |
+| `baselinedocs-migrate` | a pack was written under an older format revision, or `check` warns `schema-outdated` | a migration plan in three groups (applied, asked, kept on purpose), then the approved changes and the schema bump; content is never reworded |
 
 ## Skills the agent picks
 
@@ -91,4 +92,4 @@ When a host cannot render the diagram, give the path in words: start with `init`
 | one thing is called compact | Two are. Host `/compact` shrinks the conversation. `baselinedocs-maintain-compact` shrinks the pack, on a different axis: a pack gone noisy over months |
 | `onboard` and `load` are the same | Both read the pack in full. `onboard` then reports its state; `load` confirms in one word, and prints a load table only when it chose the packs itself |
 | an ADR is written into the pack | It is not. `baselinedocs-adr` reads a closed decision and writes a file under `docs/adr/`; recording that the ADR exists in the pack is `baselinedocs-save` |
-| `self-upgrade` updates a pack | It does not. It upgrades the installed skills. Bringing a pack's documents up to the code is `baselinedocs-sync-codebase` |
+| `self-upgrade` updates a pack | It does not. It upgrades the installed skills. Bringing a pack's documents up to the code is `baselinedocs-sync-codebase`, and up to the current format is `baselinedocs-migrate` |

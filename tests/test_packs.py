@@ -30,7 +30,7 @@ BARE = re.compile(r"(?<![\w-])([DQP]\d+)(?![\w-])")
 # heading: the decision that closed it carries the analysis, and the pack states
 # that it is stated rather than deleted. Anything else cited must have a heading.
 CLOSED_WITHOUT_HEADING = {
-    "BLD-Q3", "BLD-Q4", "SC-Q1", "SC-Q2", "SC-Q3", "SC-Q4", "SC-Q5",
+    "BLD-Q3", "BLD-Q4", "BLD-Q8", "BLD-Q8", "BLD-Q9", "SC-Q1", "SC-Q2", "SC-Q3", "SC-Q4", "SC-Q5",
     "ACA-Q1", "ACA-Q2", "ACA-Q3", "ACA-Q4", "ACA-Q5", "ACA-Q6", "ACA-Q7", "ACA-Q8",
 }
 

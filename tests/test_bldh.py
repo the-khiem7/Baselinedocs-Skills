@@ -15,7 +15,7 @@ SH = shutil.which("sh")
 def frontmatter(pack, document, code_ref="uncommitted"):
     return (
         "---\n"
-        'baseline_schema: "3.0"\n'
+        'baseline_schema: "3.1.0"\n'
         f'pack: "{pack}"\n'
         f'document: "{document}"\n'
         'status: "active"\n'
@@ -414,7 +414,7 @@ def test_repository_packs_have_no_structural_failure():
 def test_schema_2_pack_draws_one_warning_and_no_failure(tmp_path):
     folder = write_pack(tmp_path)
     for document in ("introduction", "roadmap", "hallucination"):
-        edit(folder, document, 'baseline_schema: "3.0"', 'baseline_schema: "2.0"')
+        edit(folder, document, 'baseline_schema: "3.1.0"', 'baseline_schema: "2.0"')
     result = run(tmp_path, "check", "tb")
     assert result.returncode == 0, result.stdout
     assert rules(result, "WARN").count("schema-outdated") == 1, result.stdout
@@ -423,9 +423,38 @@ def test_schema_2_pack_draws_one_warning_and_no_failure(tmp_path):
 
 def test_unknown_schema_fails(tmp_path):
     folder = write_pack(tmp_path)
-    edit(folder, "introduction", 'baseline_schema: "3.0"', 'baseline_schema: "4.0"')
+    edit(folder, "introduction", 'baseline_schema: "3.1.0"', 'baseline_schema: "4.0"')
     assert "frontmatter-value" in rules(run(tmp_path, "check", "tb"), "FAIL")
 
+
+
+# Schema revisions are MAJOR.MINOR.PATCH; a two-part value reads as .0, a patch
+# difference is not reported, and a newer major is unreadable.
+@pytest.mark.parametrize(
+    "value, level, rule",
+    [
+        ("3.0", "WARN", "schema-outdated"),
+        ("3.0.9", "WARN", "schema-outdated"),
+        ("3.2.0", "WARN", "schema-newer"),
+        ("3.x", "FAIL", "frontmatter-value"),
+    ],
+)
+def test_schema_revision_is_compared_by_semver(tmp_path, value, level, rule):
+    folder = write_pack(tmp_path)
+    for document in ("introduction", "roadmap", "hallucination"):
+        edit(folder, document, 'baseline_schema: "3.1.0"', f'baseline_schema: "{value}"')
+    result = run(tmp_path, "check", "tb")
+    # A WARN is once per pack; a FAIL names every document that carries the value.
+    expected = 1 if level == "WARN" else 3
+    assert rules(result, level).count(rule) == expected, result.stdout
+
+
+@pytest.mark.parametrize("value", ["3.1", "3.1.4"])
+def test_current_revision_and_its_patches_draw_no_schema_finding(tmp_path, value):
+    folder = write_pack(tmp_path)
+    edit(folder, "introduction", 'baseline_schema: "3.1.0"', f'baseline_schema: "{value}"')
+    result = run(tmp_path, "check", "tb")
+    assert not [r for r in rules(result, "WARN") + rules(result, "FAIL") if r.startswith("schema") or r == "frontmatter-value"], result.stdout
 
 COWORK_CONFIG = """
 # TB - Co-work configuration
@@ -614,7 +643,7 @@ def test_a_gap_inside_an_author_range_still_warns(tmp_path):
 
 def test_a_cowork_document_needs_schema_3(tmp_path):
     folder = write_cowork(tmp_path)
-    edit(folder, "cowork", 'baseline_schema: "3.0"', 'baseline_schema: "2.0"')
+    edit(folder, "cowork", 'baseline_schema: "3.1.0"', 'baseline_schema: "2.0"')
     assert "frontmatter-value" in rules(run(tmp_path, "check", "tb"), "FAIL")
 
 
@@ -632,3 +661,21 @@ def test_a_co_author_index_table_under_its_own_heading_is_read(tmp_path):
     result = run(tmp_path, "check", "tb")
     assert result.returncode == 0, result.stdout
     assert "entry-without-index-row" not in rules(result, "FAIL"), result.stdout
+
+
+# The current pack format revision is stated in four shipped places. A revision
+# bumped in one and not the others makes `check` and the writers disagree about
+# which packs are outdated.
+def test_current_schema_revision_agrees_everywhere():
+    core = ROOT / "baseline-core"
+    tool = re.search(r'SCHEMA = "([0-9.]+)"', (core / "scripts" / "bldh.sh").read_text(encoding="utf-8")).group(1)
+    revisions = (core / "references" / "pack-revisions.md").read_text(encoding="utf-8")
+    stated = re.search(r"Current revision: `([0-9.]+)`", revisions).group(1)
+    rows = re.findall(r"^\| `([0-9]+\.[0-9]+\.[0-9]+)` \|", revisions, re.M)
+    contract = (core / "references" / "pack-contract.md").read_text(encoding="utf-8")
+    template = re.search(r'baseline_schema: "([0-9.]+)"', contract).group(1)
+    found = {"bldh.sh": tool, "pack-revisions.md": stated, "last revision row": rows[-1], "pack-contract.md": template}
+    for name in ("config-template.md", "journal-template.md"):
+        text = (ROOT / "baselinedocs-cowork" / "references" / name).read_text(encoding="utf-8")
+        found[name] = re.search(r'baseline_schema: "([0-9.]+)"', text).group(1)
+    assert len(set(found.values())) == 1, found

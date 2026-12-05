@@ -260,19 +260,28 @@ function heading(id, lv,   k, p, pk, d) {
   if (d == "hallucination" && k == "D" && !((file, id) in dloc)) { dd[++ndd] = file SUBSEP id; dloc[file, id] = loc; curD = id; curDlv = lv }
 }
 
+# Compares a document schema revision with SCHEMA, the current one, set in BEGIN.
+function checkschema(where, v,   p, c, n) {
+  if (v !~ /^[0-9]+\.[0-9]+(\.[0-9]+)?$/) { report("FAIL", where, "frontmatter-value", "baseline_schema is not MAJOR.MINOR.PATCH (current \"" SCHEMA "\")"); return }
+  n = split(v, p, "."); if (n == 2) p[3] = 0
+  split(SCHEMA, c, ".")
+  if (p[1] + 0 > c[1] + 0) report("FAIL", where, "frontmatter-value", "baseline_schema \"" v "\" is a newer major than this harness reads (\"" SCHEMA "\"); upgrade the installed skills")
+  else if (p[1] + 0 == c[1] + 0 && p[2] + 0 > c[2] + 0) {
+    # One warning per pack, not per document: the whole pack is the thing that differs.
+    if (!(packname() in newwarn)) { newwarn[packname()] = 1; report("WARN", where, "schema-newer", "baseline_schema \"" v "\" is newer than the installed family (\"" SCHEMA "\"); the installed skills may be behind") }
+  } else if (p[1] + 0 < c[1] + 0 || (p[1] + 0 == c[1] + 0 && p[2] + 0 < c[2] + 0)) {
+    if (!(packname() in oldwarn)) { oldwarn[packname()] = 1; report("WARN", where, "schema-outdated", "baseline_schema \"" v "\" is older than the installed family (\"" SCHEMA "\"); tell the user baselinedocs-migrate can upgrade this pack, and do not upgrade it unasked") }
+  }
+  if (doc == "cowork" && p[1] + 0 < 3) report("FAIL", where, "frontmatter-value", "document cowork needs baseline_schema 3.0 or later")
+}
+
 function checkfm(where,   i, k, v) {
   for (i = 1; i <= 6; i++) if (!(KEYS[i] in fmv)) report("FAIL", where, "frontmatter-key-missing", KEYS[i])
   for (k in fmv) {
     if (!(k in want)) report("FAIL", where, "frontmatter-key-unknown", k)
     else if (fmn[k] > 1) report("FAIL", where, "frontmatter-key-duplicate", k)
   }
-  if ("baseline_schema" in fmv) {
-    if (fmv["baseline_schema"] == "2.0") {
-      # One warning per pack, not per document: the whole pack is the thing that is older.
-      if (!(packname() in oldwarn)) { oldwarn[packname()] = 1; report("WARN", where, "schema-outdated", "baseline_schema \"2.0\" is older than the installed family (\"3.0\"); tell the user this pack may need a format upgrade, and do not upgrade it unasked") }
-      if (doc == "cowork") report("FAIL", where, "frontmatter-value", "document cowork needs baseline_schema \"3.0\"")
-    } else if (fmv["baseline_schema"] != "3.0") report("FAIL", where, "frontmatter-value", "baseline_schema is not \"3.0\" (or the older \"2.0\")")
-  }
+  if ("baseline_schema" in fmv) checkschema(where, fmv["baseline_schema"])
   if (("document" in fmv) && !(fmv["document"] in docs)) report("FAIL", where, "frontmatter-value", "document " fmv["document"] " is not one of introduction|roadmap|hallucination|sourcecode|useguide|index|cowork")
   if (("status" in fmv) && !(fmv["status"] in stats)) report("FAIL", where, "frontmatter-value", "status " fmv["status"] " is not one of draft|active|blocked|complete")
   if (("updated" in fmv) && fmv["updated"] !~ /^[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]$/) report("FAIL", where, "frontmatter-value", "updated is not YYYY-MM-DD")
@@ -448,6 +457,9 @@ function dq(d,   s, q, dates, nd, i, tok, post, key) {
 }
 
 BEGIN {
+  # The current pack format revision. It must match the template in pack-contract.md
+  # and the current revision in pack-revisions.md; a test pins all three together.
+  SCHEMA = "3.1.0"
   PT_TYPED = ENVIRON["PT_TYPED"]; PT_ABS = ENVIRON["PT_ABS"]
   EN ="\342\200\223"; EM = "\342\200\224"
   split("baseline_schema pack document status updated code_ref", KEYS, " ")

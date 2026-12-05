@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>family-map</title>
-<!-- Source of ../family-map.webp and ../family-map-dark.webp. Every baselinedocs-* skill folder must appear here as a data-skill attribute: tests/test_readme_assets.py fails otherwise. Serve the assets folder over HTTP, open source/family-map.html?theme=light and ?theme=dark in a viewport at least 2500 px wide, wait for fonts, screenshot the .item (id family-map) at CSS scale, and finish it with finish.py (rounded corners, border, lossless WebP): uvx --from pillow python -I assets/source/finish.py light|dark <dst.webp> <src.png>. The item is 1200x700 CSS px, so 2400x1400 px. -->
+<!-- Source of ../family-map.webp and ../family-map-dark.webp. Every baselinedocs-* skill folder must appear here as a data-skill attribute: tests/test_readme_assets.py fails otherwise. Serve the assets folder over HTTP, open source/family-map.html?theme=light and ?theme=dark in a viewport at least 2500 px wide, wait for fonts, screenshot the .item (id family-map) at CSS scale, and finish it with finish.py (rounded corners, border, lossless WebP): uvx --from pillow python -I assets/source/finish.py light|dark <dst.webp> <src.png>. The item is 1200x740 CSS px, so 2400x1480 px. -->
 <script src="shared.js"></script>
 <link rel="stylesheet" href="shared.css">
 <style>
-#family-map { height: 700px; }
+#family-map { height: 740px; }
 .col { position: absolute; top: 30px; }
 .left { left: 48px; width: 600px; }
 .right { left: 684px; width: 468px; }
@@ -16,7 +16,7 @@
 .panel .sub { font-size: 18px; color: var(--muted); margin-bottom: 8px; }
 .grp { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--redtext); margin: 10px 0 4px; }
 .row { display: flex; align-items: center; gap: 14px; height: 36px; }
-.row .nm { width: 150px; flex: none; font-size: 19px; }
+.row .nm { width: 190px; flex: none; font-size: 19px; }
 .row .ds { font-size: 18px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 2px; }
 .chips .chip { font-size: 18px; }
@@ -45,6 +45,7 @@
       <div class="row"><span class="nm" data-skill="baselinedocs-adr">adr</span><span class="ds">a closed decision, as a standalone ADR</span></div>
       <div class="row"><span class="nm" data-skill="baselinedocs-help">help</span><span class="ds">which skill, in what order</span></div>
       <div class="row"><span class="nm" data-skill="baselinedocs-academic-compose">academic-compose</span><span class="ds">lessons from packs, anonymized</span></div>
+      <div class="row"><span class="nm" data-skill="baselinedocs-migrate">migrate</span><span class="ds">bring an old pack to the current format</span></div>
       <div class="row"><span class="nm" data-skill="baselinedocs-self-upgrade">self-upgrade</span><span class="ds">bring installed skills to the latest release</span></div>
     </div>
   </div>

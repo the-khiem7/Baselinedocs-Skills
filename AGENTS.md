@@ -42,7 +42,7 @@ A bare prohibition with an appealing counter-argument gets overridden mid-run. A
 
 ## The shared core
 
-`baseline-core` is a skill that holds the assets every `baselinedocs-*` skill reads: `references/pack-contract.md`, `references/report-style.md` and `scripts/bldh.sh` (the BaselineDocs Harness), and `references/cowork-contract.md`, which only a skill working on a pack that holds a cowork configuration reads. Nothing else holds a copy. `baselinedocs-brief`, `audit-claims`, `audit-drift` and the rest read it from the sibling folder, `<skill-dir>/../baseline-core`, written `<core-dir>` in every `SKILL.md`. `docs/baseline/baselinedocs/` BLD-D54 records why this replaced byte-identical copies, and what a lone install now loses.
+`baseline-core` is a skill that holds the assets every `baselinedocs-*` skill reads: `references/pack-contract.md`, `references/report-style.md` and `scripts/bldh.sh` (the BaselineDocs Harness), `references/cowork-contract.md`, which only a skill working on a pack that holds a cowork configuration reads, and `references/pack-revisions.md`, which only `baselinedocs-migrate` reads. Nothing else holds a copy. `baselinedocs-brief`, `audit-claims`, `audit-drift` and the rest read it from the sibling folder, `<skill-dir>/../baseline-core`, written `<core-dir>` in every `SKILL.md`. `docs/baseline/baselinedocs/` BLD-D54 records why this replaced byte-identical copies, and what a lone install now loses.
 
 - Edit the file in `baseline-core/` and nothing else. There is no copy to resync.
 - `baseline-core` is also a rule loader, not a workflow: selected by an agent or a user, it reads the contract and report style in full (the co-work contract on a co-worked pack), gives the `bldh.sh` path with the `check` rule for the session, and stops. It reads and writes no pack. It carries the family `version:`, stamped by the release with the rest. It absorbed `baselinedocs-recall`; `docs/baseline/baselinedocs/` BLD-D61 records why.
@@ -52,7 +52,7 @@ A bare prohibition with an appealing counter-argument gets overridden mid-run. A
 
 ### The pack contract
 
-`pack-contract.md` is the only definition of which baseline document owns which content. The 12 pack-writing skills gate on it before a write, and `baselinedocs-onboard` before reporting pack state, because it reads every document in full and reports content sitting in the wrong one.
+`pack-contract.md` is the only definition of which baseline document owns which content. The 13 pack-writing skills gate on it before a write, and `baselinedocs-onboard` before reporting pack state, because it reads every document in full and reports content sitting in the wrong one.
 
 - A skill gates on the contract when it writes pack files, or when it reads every document in full and reports placement. The test is a full read, not the absence of writes: `baselinedocs-brief` reads nothing in full and neither `audit` skill compares placement, so a gate there would let a skill report conformance it never checked.
 - One reader reads no pack at all: `baseline-core` itself, selected as a loader, reads the contract and report style before free-form pack work or after a context compaction, because loading them is its whole job there. It reports nothing about a pack, so the conformance objection does not reach it.
@@ -75,6 +75,21 @@ The BaselineDocs Harness, `bldh.sh`, is the only implementation of the mechanica
 - POSIX sh and POSIX awk only: no gawk extensions, no regex intervals, no `find(1)`. CI runs it under mawk, BWK awk, and Git for Windows gawk.
 - It never writes, never touches the network, and runs git read-only. Keep it that way: an installed skill executes it inside other teams' repositories.
 - `tests/test_bldh.py` holds one case per rule. A new rule needs a case.
+
+### Pack format revisions
+
+`baseline_schema` is the pack format revision, `MAJOR.MINOR.PATCH`, and is separate from the family `version:`. Every change to what a pack holds, how a pack element is shaped, or what `bldh.sh check` accepts bumps it in the same commit. Without the bump an old pack cannot be told from a current one, and `baselinedocs-migrate` has nothing to plan from.
+
+| Level | When | Example |
+|---|---|---|
+| MAJOR | a pack that passed `check` before the change now FAILs it, or a pack written after it FAILs the previous `check` | a new `document` value, a new required frontmatter key, a structure that becomes mandatory |
+| MINOR | writers produce a new or changed element, and packs written before and after both pass `check` (an old one may WARN) | the ticket line, source tags, evidence-only `Rejected` |
+| PATCH | the wording of a rule changes and nothing a writer produces or `check` reports changes | a clarified sentence |
+
+- Take the highest level any part of the change reaches. A change to `report-style.md`, to a skill's workflow, or to `bldh.sh` output that changes no pack is not a revision.
+- In the same commit: `SCHEMA` in `bldh.sh`, the frontmatter template in `pack-contract.md`, both cowork templates, and `Current revision` in `pack-revisions.md` with a row naming the change, its detector, its kind and its migration. `test_current_schema_revision_agrees_everywhere` in `tests/test_bldh.py` pins the five values together.
+- `check` warns `schema-outdated` on an older major or minor and ignores a patch difference, so a PATCH bump never sends a user to migrate.
+- A MAJOR bump ships in a family major release: an installed `bldh.sh` FAILs a newer major.
 
 ## The academic core
 

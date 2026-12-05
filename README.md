@@ -72,7 +72,7 @@ The full contract, including the frontmatter fields and the identifier rules, is
 
 ## Skills
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/family-map-dark.webp"><img src="assets/family-map.webp" alt="Map of the skill family. Skills you call: init, adopt and save to start; run, onboard, load, brief, callout and cowork to work; adr, help and self-upgrade to decide and look after the install. Skills the agent reaches for on its own: sync-codebase, sync-decisions and sync-reconcile keep the pack true; audit-drift and audit-claims find what fell behind; maintain-compact and maintain-split keep a pack usable; extract-wiki covers knowledge; baseline-core loads the rules. Every name but baseline-core carries the baselinedocs- prefix." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/family-map-dark.webp"><img src="assets/family-map.webp" alt="Map of the skill family. Skills you call: init, adopt and save to start; run, onboard, load, brief, callout and cowork to work; adr, help, migrate and self-upgrade to decide and look after the install. Skills the agent reaches for on its own: sync-codebase, sync-decisions and sync-reconcile keep the pack true; audit-drift and audit-claims find what fell behind; maintain-compact and maintain-split keep a pack usable; extract-wiki covers knowledge; baseline-core loads the rules. Every name but baseline-core carries the baselinedocs- prefix." width="100%"></picture>
 
 ### User Entrypoints
 
@@ -91,14 +91,16 @@ The full contract, including the frontmatter fields and the identifier rules, is
 | Build lessons from the packs of one project or many | `baselinedocs-academic-compose` | Write anonymized local HTML lessons where it was called, from packs it only reads |
 | Ask which skill to use and in what order | `baselinedocs-help`  | Explain every skill and the workflow, without reading a pack |
 | Upgrade the installed skills to the latest release | `baselinedocs-self-upgrade` | Compare every installed copy in every agent with the latest tag, then upgrade after you confirm |
+| Bring an old pack to the current format | `baselinedocs-migrate` | Detect format drift, show what is applied, asked and kept, then migrate after you approve |
 
 Each description marks the skill as a deliberate user action. A few behaviors are worth knowing before you meet them:
 
 - `onboard` writes nothing, and on a multi-pack initiative it routes before it loads: it reads the index, takes one domain pack rather than the whole set, and reports every point where a loaded document leaned on something that was not loaded.
 - `run` invoked without both execution policies asks whether to pause after each phase and whether to commit each verified phase. It never chooses defaults silently.
 - `callout` writes no fact and creates no pack content. It points at elements that already exist, refuses when one does not, and requires a stated condition that ends the group before it will open one.
-- `cowork` is the pack owner's skill: it enables co-work on a pack, reassigns owners and identifier ranges, folds the co-authors' journals and turns co-work off. A co-author needs no skill: `load`, `onboard` and `save` read the cowork configuration themselves and write only the regions that author owns. A pack that holds a cowork configuration is on schema `3.0`; a `2.0` pack is warned about, never upgraded unasked.
+- `cowork` is the pack owner's skill: it enables co-work on a pack, reassigns owners and identifier ranges, folds the co-authors' journals and turns co-work off. A co-author needs no skill: `load`, `onboard` and `save` read the cowork configuration themselves and write only the regions that author owns. A pack that holds a cowork configuration is on schema `3.0` or later; an older pack is warned about, never upgraded unasked.
 - `academic-compose` has three modes: inside one project repo, a named topic across projects (entries located with `bldh.sh`, no whole pack loaded), and topics suggested from many projects (explorer subagents run `baselinedocs-load` and return only a topic list). It writes `academic-*.html` pages and a git-ignored `academic-mapping.json` in the directory it was called from, never publishes, and never writes a pack. The anonymizer is a heuristic: review a page before it leaves your machine.
+- `migrate` upgrades a pack's format, never its content. It reads the pack in full, detects each drift from the revision catalogue in `baseline-core`, and shows a plan: what it applies, what needs its own yes (a file rename that other repositories may cite), and what it keeps on purpose (tagging old decisions, rewording entries). It writes only after you approve, and bumps `baseline_schema` last.
 - `self-upgrade` upgrades the installed skills, never a pack. It finds the highest `vX.Y.Z` tag, scans your home directory for every agent folder holding a `baselinedocs-*` skill, `baseline-core` or `baseline-academic-core`, reports which are behind, and overwrites nothing until you confirm. It uses `npx skills update` first and a shallow clone of the tag for real copies `npx` leaves behind; it never writes through a link or junction.
 
 <details>

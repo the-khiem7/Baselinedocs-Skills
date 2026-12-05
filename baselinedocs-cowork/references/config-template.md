@@ -1,5 +1,5 @@
 ---
-baseline_schema: "3.0"
+baseline_schema: "3.1.0"
 pack: "<pack>"
 document: "cowork"
 status: "active"

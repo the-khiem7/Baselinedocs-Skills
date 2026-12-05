@@ -78,7 +78,7 @@ Every identifier in this initiative carries its pack's prefix: `BLD-` here, `ACA
 | BLD-D57 | a callout group whose labels point at a pack in another repository, and the back-pointer written there | current, amends BLD-D38 | BLD-D38 |
 | BLD-D58 | a pack element naming its external work ticket with a `**Ticket:**` line, not a frontmatter field | current | BLD-D45, BLD-D46, BLD-Q7 |
 | BLD-D59 | adopting the Atlantic co-work skill as `baselinedocs-cowork`, its rules in a separate `cowork-contract.md` in `baseline-core` | current, planned in BLD-P26 to BLD-P30 | BLD-D38, BLD-D39, BLD-D40, BLD-D47, BLD-D53, BLD-D54, BLD-D58, BLD-D60, SC-D1 |
-| BLD-D60 | `baseline_schema` 3.0 adding the `cowork` document, a 2.0 pack warned and upgraded only on the user's consent | current, planned in BLD-P26 and BLD-P27 | BLD-D2, BLD-D42, BLD-D59, BLD-Q7, BLD-Q8 |
+| BLD-D60 | `baseline_schema` 3.0 adding the `cowork` document, a 2.0 pack warned and upgraded only on the user's consent | current, numbering and upgrade path amended by BLD-D70 | BLD-D2, BLD-D42, BLD-D59, BLD-D70, BLD-Q7, BLD-Q8 |
 | BLD-D61 | `baselinedocs-recall` merging into `baseline-core`, and both core skills loading their rules when an agent or a user selects them | current, planned in BLD-P31 | BLD-D1, BLD-D40, BLD-D54, BLD-D55, BLD-D59, SC-D1, SC-D23 |
 | BLD-D62 | the two-condition test that decides whether two skills merge | current | BLD-D61 |
 | BLD-D63 | which skills read the contract: writing, a full read, or loading the rules | current | BLD-D40, BLD-D54, BLD-D61, BLD-D64 |
@@ -88,12 +88,13 @@ Every identifier in this initiative carries its pack's prefix: `BLD-` here, `ACA
 | BLD-D67 | `bldh.sh check --quiet-known` hiding the two WARN rules a settled pack keeps | current | BLD-D66 |
 | BLD-D68 | a closed decision changed by direct in-place edit when the user orders it, instead of an overriding entry | current | BLD-D66 |
 | BLD-D69 | `Rejected` and `What breaks` recorded only from evidence in the thread, never to fill a field | current | BLD-D36, BLD-D66 |
+| BLD-D70 | `baselinedocs-migrate` and `baseline_schema` as a semver format revision bumped by every format change | current | BLD-D42, BLD-D45, BLD-D60, BLD-D62, BLD-D66, BLD-D69, BLD-Q8, BLD-Q9 |
+| BLD-D71 | the family release number that ships co-work, schema 3.x and `baselinedocs-migrate` | current, release not yet cut | BLD-D45, BLD-D52, BLD-D60, BLD-D70, BLD-Q8 |
 | BLD-Q1 | hiding internal helpers at package level rather than by naming convention | open, deferred on a missing platform feature | BLD-D1 |
 | BLD-Q2 | installing checkpoint hooks across more than one repository | closed, hook mechanism removed | BLD-D6, BLD-D37 |
 | BLD-Q5 | who, if anyone, owns misfiled-content detection now that `onboard` no longer checks it | open, structural half covered by BLD-D46 | BLD-D34, BLD-D46 |
 | BLD-Q6 | a skill version in the frontmatter, bumped automatically, to recognize an outdated install | closed by BLD-D45 | BLD-D37, BLD-D41, BLD-D45 |
 | BLD-Q7 | how `code_ref` names the repository inspected when the code lives in a submodule | open, deferred as its own schema decision | BLD-D3, BLD-D45, BLD-D47 |
-| BLD-Q8 | which family release number ships co-work mode and schema 3.0 | open | BLD-D45, BLD-D52, BLD-D60 |
 
 ## BLD-D1: six entrypoints stay deliberate, and the rest stay agent-selectable
 
@@ -1150,6 +1151,34 @@ A new thread is the default once the pack is current, which after a save it is. 
 
 **Rejected: a `bldh.sh` WARN for an invented rejection.** The script cannot tell a real alternative from an invented one. `[user]`
 
+## BLD-D70: `baselinedocs-migrate` upgrades a pack's format, and `baseline_schema` is a semver revision bumped by every format change
+
+**Decided** (user, 2026-12-06). Closes BLD-Q9. Add `baselinedocs-migrate`, a user entrypoint and pack writer: it reads a pack in full, detects each format drift by feature from `bldh.sh check` and a revision catalogue, reports a plan in three groups (`apply`, `ask`, `keep`), and after the user approves makes the edits and bumps `baseline_schema` last. The catalogue is `baseline-core/references/pack-revisions.md`, one row per revision with its detector, kind and migration. `baseline_schema` becomes `MAJOR.MINOR.PATCH`, a two-part value reading as `.0`; the current revision is `3.1.0`, covering BLD-D66, BLD-D68, BLD-D69 and this entry. Every format change bumps it in the same commit, at the level `AGENTS.md` `Pack format revisions` defines, and `tests/test_bldh.py` pins `bldh.sh`, the contract template, the cowork templates and the catalogue to one value. `check` warns `schema-outdated` on an older major or minor, `schema-newer` on a newer minor, and FAILs a newer major. `[user]`
+
+**Why.** Each format change left older packs drifted and added migration debt, and no skill owned the move: BLD-D60 required consent for an upgrade but named no skill to perform it, `baselinedocs-self-upgrade` never touches a pack, and the BLD-D42 retrofit fires only inside a writer's edit. `baseline_schema` could not identify a revision: it moved once (`2.0` to `3.0`) while BLD-D42, BLD-D47, BLD-D56, BLD-D58, BLD-D66 and BLD-D69 changed the format with no bump, so rows before `3.1.0` are detected by feature, not by number. `[user]`
+
+**What breaks if ignored.** Old packs stay drifted, every writer meets the drift mid-task, and a format change without a bump leaves the next migration unable to tell old packs from current ones. A catalogue row marked `keep` that a migrator applies anyway invents a `[user]` confirmation or drops a fact while rewording.
+
+**Accepted cost.** An installed `bldh.sh` from before this entry FAILs any value other than `2.0` and `3.0`, so a pack written as `3.1.0` fails on a machine not yet upgraded; which is why it ships in the major release BLD-D71 names. Every existing `3.0` pack now warns `schema-outdated`. No host has run the skill on a real pack. `[agent]`
+
+**Rejected: fold migration into `baselinedocs-maintain-compact`.** The user chose a new skill. `[user]`
+
+**Rejected: do nothing and accept the migration debt.** The user chose a new skill. `[user]`
+
+**Rejected: the name `baselinedocs-maintain-migrate`.** The user chose `baselinedocs-migrate`. `[user]`
+
+**Rejected: a lifecycle skill selected on a `schema-outdated` WARN.** The user chose an entrypoint; BLD-D60 requires the user's consent for an upgrade. `[user]`
+
+**Rejected: detect revisions by feature only, with no schema bump per change.** The user chose a bump per change with a level rule in `AGENTS.md`. `[user]`
+
+## BLD-D71: co-work, schema 3.x and `baselinedocs-migrate` ship as family release `v4.0.0`
+
+**Decided** (user, 2026-12-06). Closes BLD-Q8. The next family release is `v4.0.0`, cut with `scripts/release.py v4.0.0`. `[user]`
+
+**Why.** An installed `bldh.sh` from `v3.4.0` FAILs any `baseline_schema` other than `2.0` and `3.0`, so a pack written under this release breaks the previous one, which semver numbers as a major; `3.5.0` would give an install no sign that its packs need a format check (BLD-D70). `[agent]`
+
+**Rejected: `v3.5.0`.** The user chose `v4.0.0`. `[user]`
+
 ## Open questions
 
 ### BLD-Q1: can internal helpers be hidden at package level?
@@ -1181,10 +1210,6 @@ BLD-D46 covers the structural half: `bldh.sh check`, which `onboard` runs before
 What is at stake: a correct document is flagged after every commit of the submodule, so the signal is ignored.
 
 The trigger to reopen: a request to change the frontmatter. Options to weigh then: a repository path relative to the pack, or a repository and commit pair.
-
-### BLD-Q8: which family release number ships co-work mode and schema 3.0?
-
-The family is at `v3.4.0`. A schema the old BaselineDocs Harness rejects is a breaking change, which semver numbers `v4.0.0`; `v3.5.0` treats it as a feature. Recommended: `v4.0.0`. At stake: an install reading `3.5.0` gives no sign that its packs need a format check. Reopen trigger: before `scripts/release.py` runs for this work.
 
 ### BLD-Q6: how does a skill carry a version in its frontmatter, bumped automatically, so an outdated install on a machine can be recognized?
 

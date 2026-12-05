@@ -45,6 +45,7 @@ WRITER_SKILLS = {
     "baselinedocs-extract-wiki",
     "baselinedocs-callout",
     "baselinedocs-cowork",
+    "baselinedocs-migrate",
 }
 
 # A skill that writes nothing still needs the role list to report content sitting
