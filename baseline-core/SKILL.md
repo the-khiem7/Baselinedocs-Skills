@@ -1,7 +1,7 @@
 ---
 name: baseline-core
 description: Load, recall, reload, or re-read the baselinedocs rules - the pack contract, the report style, and the pack check script - into working context, without running a workflow or reading a pack. Use before free-form work on a baseline pack that no other baselinedocs skill covers, after a context compaction or summary before the next pack write or report, or when the user says the agent forgot the baselinedocs rules. Every baselinedocs skill also reads these files from this folder.
-version: "3.4.0"
+version: "4.0.0"
 ---
 
 # Baseline Core

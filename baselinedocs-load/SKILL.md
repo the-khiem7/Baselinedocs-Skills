@@ -1,7 +1,7 @@
 ---
 name: baselinedocs-load
 description: Silently load or prime an existing adaptive baseline documentation pack into working context completely, replying with a one-word confirmation. Also does smart (dynamic) loading - give it only one or more initiative index files, or say smartloading, and it routes by the task to the packs, and the decision entries of an oversized journal, that the task needs. Use when the user asks to load or prime a doc pack and wants zero conversational overhead.
-version: "3.4.0"
+version: "4.0.0"
 ---
 
 # Baseline Docs Load

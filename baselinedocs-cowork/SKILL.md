@@ -1,7 +1,7 @@
 ---
 name: baselinedocs-cowork
 description: Enable, reassign, fold, or disable co-work mode on an existing baseline pack, where two or more people write the same pack in parallel and push to one git branch without merge conflicts or duplicate identifiers. Records authors, phase owners, section owners and identifier ranges in a per-pack cowork configuration and gives each author a journal. Use explicitly when the pack owner says co-work, cowork, pair-work, multi-author or co-author on a doc pack, wants to assign phases or sections to people, split identifier ranges, fold co-author journals into the shared parts, or turn co-work off.
-version: "3.4.0"
+version: "4.0.0"
 ---
 
 # Baseline Docs Co-work

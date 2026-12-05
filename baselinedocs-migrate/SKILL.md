@@ -1,7 +1,7 @@
 ---
 name: baselinedocs-migrate
 description: Analyze a baseline documentation pack written under an older format revision and migrate it to the current one, after the user approves the plan. Reads the pack, detects each format drift from the revision catalogue and the pack check, reports what will be applied, what needs a separate yes, and what is kept on purpose, then applies the approved changes and bumps baseline_schema. Use explicitly when the user wants to migrate, upgrade or modernize an old doc pack, bring a pack to the latest format or schema, or act on a schema-outdated warning. To bring the installed skills up to date, use baselinedocs-self-upgrade instead; to bring a pack's content up to the code, use baselinedocs-sync-codebase.
-version: "3.4.0"
+version: "4.0.0"
 ---
 
 # Baseline Docs Migrate

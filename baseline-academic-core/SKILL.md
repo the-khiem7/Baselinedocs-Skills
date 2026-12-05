@@ -1,7 +1,7 @@
 ---
 name: baseline-academic-core
 description: Load, recall, reload, or re-read the baselinedocs lesson rules - how a lesson built from baseline pack documents is formatted, cited and anonymized - together with the pack contract and the report style, into working context without composing a lesson. Use before free-form work on an anonymized lesson that no baselinedocs academic skill covers, after a context compaction during lesson work, or when the user says the agent forgot the lesson, citation or anonymization rules. Every baselinedocs academic skill also reads it from this folder.
-version: "3.4.0"
+version: "4.0.0"
 ---
 
 # Baseline Academic Core
