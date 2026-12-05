@@ -1,5 +1,5 @@
 ---
-baseline_schema: "2.0"
+baseline_schema: "3.1.0"
 pack: "baselinedocs"
 document: "introduction"
 status: "active"
@@ -33,7 +33,7 @@ Verified against the working tree at `0cb913f`, not read off `DESIGN.md`.
 | user entrypoints | `init`, `adopt`, `save`, `run`, `onboard`, `load`, `brief`, `callout`, `cowork`, `help`, `adr`, `self-upgrade`, `academic-compose`, `migrate`. All set `allow_implicit_invocation: false`. Pinned by `ENTRYPOINTS` in `tests/test_skill_metadata.py` |
 | one-time administration | none |
 | lifecycle skills, agent-selected | every other skill, all `true`. `recall` merged into `baseline-core`, BLD-D61 |
-| pack schema | `3.1.0` in the contract, a `MAJOR.MINOR.PATCH` format revision bumped by every format change, listed in `baseline-core/references/pack-revisions.md`: three core documents, three conditional. This repository's packs are still `2.0`; `baselinedocs-migrate` upgrades them when the user decides, BLD-D60, BLD-D70 |
+| pack schema | `3.1.0` in the contract, a `MAJOR.MINOR.PATCH` format revision bumped by every format change, listed in `baseline-core/references/pack-revisions.md`: three core documents, three conditional. `baselinedocs` is on `3.1.0`; `academy` and the gateway index are still `2.0`, upgraded by `baselinedocs-migrate` when the user decides, BLD-D60, BLD-D70 |
 | `baseline-core` | the only copy of `pack-contract.md`, `report-style.md`, `cowork-contract.md` and `bldh.sh`, read by every skill from `<skill-dir>/../baseline-core` and failing closed without it. BLD-D54. Also a rule loader an agent or a user selects (`true`, `Baseline Docs: Core`) before free-form pack work or after a compaction. BLD-D61 |
 | `baseline-academic-core` | the only copy of `academic-contract.md`, read from `<skill-dir>/../baseline-academic-core` by the `baselinedocs-academic-*` skills only, failing closed without it. BLD-D55. Also a selectable loader of the lesson rules and the two `baseline-core` files. BLD-D61 |
 | contract gate | `CONTRACT_SKILLS` (`tests/test_references.py`). Absent from `audit-claims`, `audit-drift`, `brief` |

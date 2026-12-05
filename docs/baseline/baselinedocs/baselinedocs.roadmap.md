@@ -1,5 +1,5 @@
 ---
-baseline_schema: "2.0"
+baseline_schema: "3.1.0"
 pack: "baselinedocs"
 document: "roadmap"
 status: "active"

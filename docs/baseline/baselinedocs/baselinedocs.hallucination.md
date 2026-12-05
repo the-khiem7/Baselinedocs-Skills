@@ -1,5 +1,5 @@
 ---
-baseline_schema: "2.0"
+baseline_schema: "3.1.0"
 pack: "baselinedocs"
 document: "hallucination"
 status: "active"
@@ -91,9 +91,7 @@ Every identifier in this initiative carries its pack's prefix: `BLD-` here, `ACA
 | BLD-D70 | `baselinedocs-migrate` and `baseline_schema` as a semver format revision bumped by every format change | current | BLD-D42, BLD-D45, BLD-D60, BLD-D62, BLD-D66, BLD-D69, BLD-Q8, BLD-Q9 |
 | BLD-D71 | the family release number that ships co-work, schema 3.x and `baselinedocs-migrate` | current, release not yet cut | BLD-D45, BLD-D52, BLD-D60, BLD-D70, BLD-Q8 |
 | BLD-Q1 | hiding internal helpers at package level rather than by naming convention | open, deferred on a missing platform feature | BLD-D1 |
-| BLD-Q2 | installing checkpoint hooks across more than one repository | closed, hook mechanism removed | BLD-D6, BLD-D37 |
 | BLD-Q5 | who, if anyone, owns misfiled-content detection now that `onboard` no longer checks it | open, structural half covered by BLD-D46 | BLD-D34, BLD-D46 |
-| BLD-Q6 | a skill version in the frontmatter, bumped automatically, to recognize an outdated install | closed by BLD-D45 | BLD-D37, BLD-D41, BLD-D45 |
 | BLD-Q7 | how `code_ref` names the repository inspected when the code lives in a submodule | open, deferred as its own schema decision | BLD-D3, BLD-D45, BLD-D47 |
 
 ## BLD-D1: six entrypoints stay deliberate, and the rest stay agent-selectable
@@ -549,6 +547,10 @@ A new thread is the default once the pack is current, which after a save it is. 
 
 **Decided.** Remove the Stop hook adapter in `hooks/` and the one-time administration skill `baselinedocs-setup-hooks`, keeping phase checkpointing purely in-thread within `baselinedocs-run` and manual operator workflow.
 
+Closes BLD-Q2, which asked whether hooks could be rolled out across an organization: the entire hook mechanism, including `baselinedocs-setup-hooks` and the `hooks/` adapter, has been removed from the repository, so organization-wide rollout is no longer applicable.
+
+BLD-Q2 closed in BLD-D37, BLD-Q3 closed in BLD-D29, BLD-Q4 closed in BLD-D30. Stated here rather than deleted, so a reader can tell each was settled by a decision rather than dropped. Neither question's analysis was lost with its heading: both sit inside the decision that closed them.
+
 **Why.** Platform hook implementations across Codex, Claude Code, and Cursor differ in schema, trust prompts, and lifecycle semantics, and an automated Stop hook prompts on every turn regardless of relevance - moving the decision entirely into the model's active execution loop eliminates hook setup overhead, host-specific config drift, and unneeded turn continuations.
 
 **What breaks if ignored.** Maintaining hook adapters across evolving agent hosts creates recurring configuration drift, host-specific trust barriers, and unwanted prompt continuations that interrupt unrelated work.
@@ -684,6 +686,8 @@ A new thread is the default once the pack is current, which after a save it is. 
 ## BLD-D45: a release tag stamps one family-wide `version:` into every `SKILL.md` on `main`
 
 **Decided.** Every `SKILL.md` carries a top-level `version: "MAJOR.MINOR.PATCH"`, one value for the whole family, `0.0.0` until the first release. Pushing a tag `vMAJOR.MINOR.PATCH` runs `.github/workflows/release.yml`: it checks out `main`, runs `scripts/stamp_version.py`, runs the suite, and pushes a commit `release: vX.Y.Z` to `main`. The tag stays on the commit it was cut on. `tests/test_version.py` fails when a skill lacks a semver string or two skills disagree. `baseline_schema` is not stamped: a schema change is a semantic decision (`baselinedocs.introduction.md`, `Constraints`). Only `release.yml` holds `contents: write`; `tests.yml` stays read-only.
+
+Closes BLD-Q6, which it narrowed to a version controlled at release and stamped by a tag-triggered workflow. The findings and every option that question weighed sit inside this entry, including the per-skill bump, the installed-copy checker, and the key `metadata.version`, which was rejected rather than dropped.
 
 **Why.** The need is to know which release a skill belongs to, not to track each skill alone, and the family installs as a unit, so one number per release is enough. The tag is the one step the user already performs. A tag name reaches the workflow's shell only after the trigger pattern limits it to digits and dots, and the script validates it again.
 
@@ -1187,12 +1191,6 @@ Package-level installation profiles would hide the lifecycle skills more complet
 
 The trigger to reopen: a portable hidden-skill or profile mechanism appearing in the installer or in the Agent Skills format. Until then BLD-D1's progressive disclosure is the whole mechanism, and the design says so rather than implying the split is enforced everywhere.
 
-### BLD-Q2: can hooks be rolled out across an organization?
-
-Closed by BLD-D37. The entire hook mechanism, including `baselinedocs-setup-hooks` and the `hooks/` adapter, has been removed from the repository, so organization-wide rollout is no longer applicable.
-
-BLD-Q2 closed in BLD-D37, BLD-Q3 closed in BLD-D29, BLD-Q4 closed in BLD-D30. Stated here rather than deleted, so a reader can tell each was settled by a decision rather than dropped. Neither question's analysis was lost with its heading: both sit inside the decision that closed them.
-
 ### BLD-Q5: who, if anyone, owns misfiled-content detection now that `onboard` no longer checks it?
 
 BLD-D34 deleted `onboard`'s placement check along with its output section, because nothing consumed its report once `Placement findings` no longer exists. `onboard` was the only skill in the family that read a pack in full and could compare content against `pack-contract.md`'s role lists; `skill-consolidation` SC-D16 and SC-D20 built that capability into `onboard` specifically because a full read is the qualifying criterion for carrying the contract at all.
@@ -1210,8 +1208,3 @@ BLD-D46 covers the structural half: `bldh.sh check`, which `onboard` runs before
 What is at stake: a correct document is flagged after every commit of the submodule, so the signal is ignored.
 
 The trigger to reopen: a request to change the frontmatter. Options to weigh then: a repository path relative to the pack, or a repository and commit pair.
-
-### BLD-Q6: how does a skill carry a version in its frontmatter, bumped automatically, so an outdated install on a machine can be recognized?
-
-Closed by BLD-D45, which narrowed it to a version controlled at release and stamped by a tag-triggered workflow. The findings and every option this question weighed sit inside BLD-D45, including the per-skill bump, the installed-copy checker, and the key `metadata.version`, which was rejected rather than dropped.
-

@@ -30,7 +30,7 @@ BARE = re.compile(r"(?<![\w-])([DQP]\d+)(?![\w-])")
 # heading: the decision that closed it carries the analysis, and the pack states
 # that it is stated rather than deleted. Anything else cited must have a heading.
 CLOSED_WITHOUT_HEADING = {
-    "BLD-Q3", "BLD-Q4", "BLD-Q8", "BLD-Q8", "BLD-Q9", "SC-Q1", "SC-Q2", "SC-Q3", "SC-Q4", "SC-Q5",
+    "BLD-Q2", "BLD-Q3", "BLD-Q4", "BLD-Q6", "BLD-Q8", "BLD-Q9", "SC-Q1", "SC-Q2", "SC-Q3", "SC-Q4", "SC-Q5",
     "ACA-Q1", "ACA-Q2", "ACA-Q3", "ACA-Q4", "ACA-Q5", "ACA-Q6", "ACA-Q7", "ACA-Q8",
 }
 
@@ -77,7 +77,11 @@ def test_pack_frontmatter_follows_the_schema(path):
         f"{where} frontmatter keys are {sorted(frontmatter)}, expected "
         f"{sorted(FRONTMATTER_KEYS)}"
     )
-    assert frontmatter["baseline_schema"] == "2.0", f"{where}: baseline_schema is not '2.0'"
+    # A pack not yet migrated stays on 2.0; a migrated one carries the current revision.
+    current = re.search(r'SCHEMA = "([0-9.]+)"', read_text(ROOT / "baseline-core" / "scripts" / "bldh.sh")).group(1)
+    assert frontmatter["baseline_schema"] in ("2.0", current), (
+        f"{where}: baseline_schema is neither '2.0' nor the current revision {current!r}"
+    )
     assert frontmatter["document"] in DOCUMENTS, (
         f"{where}: document {frontmatter['document']!r} is not one of {sorted(DOCUMENTS)}"
     )

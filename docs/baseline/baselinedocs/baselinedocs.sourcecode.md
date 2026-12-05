@@ -1,9 +1,9 @@
 ---
-baseline_schema: "2.0"
+baseline_schema: "3.1.0"
 pack: "baselinedocs"
 document: "sourcecode"
 status: "active"
-updated: "2026-11-02"
+updated: "2026-12-06"
 code_ref: "uncommitted"
 ---
 
